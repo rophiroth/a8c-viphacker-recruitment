@@ -4,7 +4,7 @@ This repository brings together the technical work I completed while exploring A
 
 ## How I found the recruitment opportunity
 
-I came across Automattic's recruitment invitation while looking at HTTP response headers. The `X-hacker` header caught my attention and led me to the [VIP Hacker recruitment page](https://join.a8c.com/viphacker). I checked the public WordPress VIP source to better understand the context of the invitation.
+I came across Automattic's recruitment invitation while debugging a wordpress quiz we host using wordpress. The `X-hacker` header caught my attention and led me to the [VIP Hacker recruitment page](https://join.a8c.com/viphacker). I checked the public WordPress VIP source to better understand the context of the invitation.
 
 ## The application challenge
 
@@ -18,13 +18,13 @@ I completed this exercise while preparing my Automattic application. I used the 
 
 ### My approach
 
-I created an isolated Docker environment running WordPress 6.8.3, PHP 8.2 and MariaDB 11.4. I used synthetic users and data, with no published ports. I kept the original plugin separate from my hardened version so that I could compare their behavior.
+I created an isolated Docker environment running WordPress 6.8.3, PHP 8.2 and MariaDB 11.4. Used synthetic users and data, with no published ports. Kept the original plugin separate from my hardened version so that I could compare their behavior.
 
-I started with the failed-login logging functionality and followed the data through the database and the administrative interface. I then examined how the plugin handled authorization, database queries and user-controlled output.
+I started with the failed-login logging functionality and followed the data through the database and the administrative interface. Then examined how the plugin handled authorization, database queries and user-controlled output.
 
 ### What I found and how I addressed it
 
-| Finding | What I changed |
+| Finding | Fix |
 | --- | --- |
 | SQL injection | Replaced unsafe query construction with WordPress database APIs and typed prepared statements. |
 | Cross-site scripting (XSS) | Escaped text, attributes and URLs in their appropriate output contexts. |
@@ -34,7 +34,7 @@ I started with the failed-login logging functionality and followed the data thro
 | Untrusted forwarded IP headers | Used the direct connection address instead of trusting arbitrary forwarded headers. |
 | Database and redirect hygiene | Used the WordPress table prefix, safe redirects and explicit termination after redirects. |
 
-### What I verified
+### What verified
 
 I reproduced the vulnerable behavior using the local test environment. I confirmed that a synthetic Subscriber account could gain WordPress Administrator privileges, and that the vulnerable database read path exposed synthetic application data. I also confirmed execution of a harmless stored-XSS marker in a browser test of the plugin's output callback.
 
@@ -45,8 +45,6 @@ The [hardened plugin source](patched-plugin/) is included in this repository. Af
 ### Final state
 
 I left the hardened plugin active and the original inactive, removed the temporary escalation account and synthetic password-bearing records, restored the registration settings, and kept the Docker network isolated. I also restricted the MariaDB root account to local administration.
-
-For me, the important result was not just finding a vulnerability. It was understanding the boundaries of each finding and being able to demonstrate that the repaired behavior held under testing.
 
 ## References and scope
 
