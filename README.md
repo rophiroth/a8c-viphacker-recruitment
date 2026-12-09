@@ -1,8 +1,8 @@
-# Following a WordPress recruiting clue
+# WordPress Hiring Test: Technical Investigation
 
-Research notes, 8–9 December 2026 (UTC).
+Automattic recruitment challenge and related WordPress security practice | 8–9 December 2026 (UTC).
 
-This is an independent investigation prompted by Automattic's recruiting messages in HTTP response headers. It is not an Automattic security disclosure, an official coding trial, or a claim of access to its internal systems.
+This repository documents a candidate-led investigation of Automattic's public hiring test, prompted by recruiting messages in HTTP response headers. It is not an Automattic security disclosure, an official coding trial, or a claim of access to its internal systems.
 
 The interesting question was simple: where does the recruiting clue lead, and which of the things discovered along the way actually belong to the hiring process?
 
@@ -54,11 +54,11 @@ That is a real historical link to recruiting preparation, but the plugin is not 
 
 The [local plugin review](SECURITY-REVIEW.md) describes what the test environment demonstrated, which fixes were checked, and what the evidence does not establish. No live site was used for these security tests.
 
-## 6. How AI was used, and why the report was revised
+## 6. Research methodology and AI assistance
 
 ChatGPT assisted with public-source research, drafting scripts, interpreting test output and writing technical notes. The candidate directed the investigation and challenged unsupported links, invented explanations and excessive complexity. The local execution tool was Gepetowsky Desktop Manager.
 
-One important correction concerned the name `secret_option`: it came from the author's published 2013 bonus question. The value used in the local test database was synthetic. An early AI explanation incorrectly attributed the name itself to the test author. Checking the original source corrected that mistake.
+One important correction concerned the name `secret_option`: it came from the author's published 2013 bonus question. The value used in the local test database was synthetic. An early AI explanation confused the published option name with the locally generated test value. Checking the original source clarified the distinction.
 
 Another correction was to stop treating pre-existing Docker administration privileges as a security finding. Those privileges had been provisioned when the lab was created.
 
@@ -73,4 +73,4 @@ This report separates observed results, hypotheses and unresolved questions. It 
 - [Original 2013 plugin exercise](https://make.wordpress.org/plugins/2013/04/09/intentionally-vulnerable-plugin/)
 - [Author's remediation notes, November 2013](https://make.wordpress.org/plugins/2013/11/24/how-to-fix-the-intentionally-vulnerable-plugin/)
 
-Public notes omit live application codes, credentials, raw logs, and exploit scripts. Private projects and lab configuration are not part of this repository.
+The public report omits live application codes, credentials, raw logs, and exploit scripts. Private projects and lab configuration are not part of this repository.
