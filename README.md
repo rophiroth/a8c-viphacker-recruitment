@@ -1,45 +1,45 @@
-# Automattic VIP Hacker | Recruitment Challenge
+# Review an intentionally vulnerable plugin
 
-Candidate research notes, December 8–9, 2026 (UTC).
+WordPress plugin security review and remediation | December 2026
 
-## 1. The recruiting clue
+I completed this exercise while preparing my Automattic application. I used the WordPress Plugins Team's [original challenge](https://make.wordpress.org/plugins/2013/04/09/intentionally-vulnerable-plugin/) as my starting point. The plugin was deliberately written with security flaws, so I wanted to go beyond identifying suspicious code: I wanted to understand what actually happened at runtime, fix the underlying problems, and check that the fixes worked.
 
-WordPress VIP responses include an intentional recruiting message in the `X-hacker` HTTP header, pointing to [join.a8c.com/viphacker](https://join.a8c.com/viphacker). The public VIP plugin source corroborates that this is a recruiting feature.
+## My approach
 
-Following the link led to Automattic's careers site. The Experienced Software Engineer application includes a technical question involving the public WordPress.com API.
+I created an isolated Docker environment running WordPress 6.8.3, PHP 8.2 and MariaDB 11.4. I used synthetic users and data, with no published ports. I kept the original plugin separate from my hardened version so that I could compare their behavior.
 
-## 2. The application challenge
+I started with the failed-login logging functionality and followed the data through the database and the administrative interface. I then examined how the plugin handled authorization, database queries and user-controlled output.
 
-The application asks candidates to follow the instructions returned by a public API endpoint and submit the resulting `secret` value.
+## What I found and how I addressed it
 
-I compared the initial response with a request following those instructions. The latter returned HTTP 200 and a JSON response containing the requested field.
+| Finding | What I changed |
+| --- | --- |
+| SQL injection | Replaced unsafe query construction with WordPress database APIs and typed prepared statements. |
+| Cross-site scripting (XSS) | Escaped text, attributes and URLs in their appropriate output contexts. |
+| Plaintext password logging | Removed password collection and storage from the logging functionality. |
+| Missing authorization checks and weak CSRF protection | Added capability checks and action-specific nonce verification to privileged operations. |
+| Unrestricted settings updates | Restricted changes to the plugin's own supported setting. |
+| Untrusted forwarded IP headers | Used the direct connection address instead of trusting arbitrary forwarded headers. |
+| Database and redirect hygiene | Used the WordPress table prefix, safe redirects and explicit termination after redirects. |
 
-The challenge answer, exact request header value and issued codes are intentionally omitted from this public repository.
+## What I verified
 
-## 3. Response observations
+I reproduced the vulnerable behavior using the local test environment. I confirmed that a synthetic Subscriber account could gain WordPress Administrator privileges, and that the vulnerable database read path exposed synthetic application data. I also confirmed execution of a harmless stored-XSS marker in a browser test of the plugin's output callback.
 
-The successful responses contained a date, an eight-character hexadecimal-looking component and a two-letter suffix.
+The distinction between application and system privileges matters here. My tests established WordPress Administrator access, not operating-system or MariaDB root access. The database account was limited to the lab database. The browser test exercised the output callback directly rather than a full authenticated UI workflow.
 
-| Observation | December 8 UTC | December 9 UTC |
-| --- | --- | --- |
-| Date component | 2026-12-08 | 2026-12-09 |
-| Middle component | A | B |
-| Same-day middle component | Stable in samples | Stable in samples |
-| Suffix | Varied | Varied |
+After switching to my hardened copy, the recorded checks confirmed that password storage was removed, the tested stored-XSS output and SQL injection were blocked, spoofed forwarded IP values were ignored, and Subscriber accounts could no longer change settings or delete audit entries. Both patched PHP files passed syntax checks.
 
-A and B are anonymized labels for two distinct observed values. Seven successful requests on December 9 shared the same middle component and had different suffixes.
+## Final state
 
-These observations establish a date-correlated component and a varying suffix in the sampled responses, not the generation algorithm or expiration rules.
+I left the hardened plugin active and the original inactive, removed the temporary escalation account and synthetic password-bearing records, restored the registration settings, and kept the Docker network isolated. I also restricted the MariaDB root account to local administration.
 
-## Scope and attribution
+For me, the important result was not just finding a vulnerability. It was understanding the boundaries of each finding and being able to demonstrate that the repaired behavior held under testing.
 
-The VIP Hacker link is a recruitment entry point; the API question is associated with the software engineer application. No separate VIP-only technical challenge or additional required stage has been established.
+## References and scope
 
-These are candidate-directed, AI-assisted research notes. ChatGPT helped examine public sources, interpret HTTP responses and prepare the documentation. This is not an official Automattic report.
+- [Review an intentionally vulnerable plugin](https://make.wordpress.org/plugins/2013/04/09/intentionally-vulnerable-plugin/)
+- [Original exercise source](https://gist.github.com/joncave/5348689)
+- [How to fix the intentionally vulnerable plugin](https://make.wordpress.org/plugins/2013/11/24/how-to-fix-the-intentionally-vulnerable-plugin/)
 
-## References
-
-- [VIP Hacker recruiting link](https://join.a8c.com/viphacker)
-- [Public VIP plugin source](https://github.com/Automattic/vip-go-mu-plugins/blob/develop/000-vip-init.php)
-- [Experienced Software Engineer application](https://automattic.com/work-with-us/job/experienced-software-engineer/)
-- [Automattic guidance on AI-assisted applications](https://automattic.com/show-us-your-best-work/)
+This is my local implementation and review of the public WordPress exercise, prepared as application-related technical work. It is not an official Automattic assessment report or a test against a live third-party system. I used AI assistance during research, testing and documentation. This public summary excludes credentials, challenge answers and operational exploit details.
