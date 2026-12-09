@@ -1,26 +1,26 @@
 # Automattic VIP Hacker | Recruitment
 
-This repository brings together the technical work I completed while exploring Automattic's recruitment process in December 2026. I have kept the initial discovery brief so that the main focus remains my WordPress plugin review, the changes I made, and the results I verified.
+This repository brings together my technical work during Automattic's recruitment process in December 2026. The initial discovery provides some context, but the main focus is my WordPress plugin review, the changes I made, and the results of testing them.
 
 ## How I found the recruitment opportunity
 
-I came across Automattic's recruitment invitation while debugging a wordpress quiz we host using wordpress. The `X-hacker` header caught my attention and led me to the [VIP Hacker recruitment page](https://join.a8c.com/viphacker). I checked the public WordPress VIP source to better understand the context of the invitation.
+Debugging a quiz we host on WordPress led me somewhere unexpected: Automattic's recruitment invitation. The `X-hacker` header caught my attention and led me to the [VIP Hacker recruitment page](https://join.a8c.com/viphacker). Looking through the public WordPress VIP source helped me better understand the context of the invitation.
 
 ## The application challenge
 
-The [Experienced Software Engineer application](https://automattic.com/work-with-us/job/experienced-software-engineer/) included a question that directed candidates to a WordPress.com API response. I followed the challenge instructions and obtained the requested secret. I am keeping the answer itself out of this public repository.
+The [Experienced Software Engineer application](https://automattic.com/work-with-us/job/experienced-software-engineer/) included a question that directed candidates to a WordPress.com API response. Following the challenge instructions led me to the requested secret, which I have kept out of this public repository.
 
-I was curious whether the response headers pointed to a deeper challenge. I explored that possibility using different diagnostic tools and WordPress-related tooling. I did not establish that there was an additional secret or a further required stage. I kept those exploratory notes separate rather than treating an unconfirmed hypothesis as a result.
+Curiosity about the response headers led to some further investigation using different diagnostic tools and WordPress-related tooling. None of that exploration established the existence of another secret or a further required stage. Those notes remain separate from the confirmed results.
 
 ## My WordPress plugin review
 
-I completed this exercise while preparing my Automattic application. I used the WordPress Plugins Team's [original challenge](https://make.wordpress.org/plugins/2013/04/09/intentionally-vulnerable-plugin/) as my starting point. The plugin was deliberately written with security flaws, so I wanted to go beyond identifying suspicious code: I wanted to understand what actually happened at runtime, fix the underlying problems, and check that the fixes worked.
+While preparing my Automattic application, I took on the WordPress Plugins Team's [original challenge](https://make.wordpress.org/plugins/2013/04/09/intentionally-vulnerable-plugin/). Since the plugin was deliberately written with security flaws, identifying suspicious code was only the starting point. My goal was to understand what actually happened at runtime, fix the underlying problems, and check that the fixes worked.
 
 ### My approach
 
-I created an isolated Docker environment running WordPress 6.8.3, PHP 8.2 and MariaDB 11.4. Used synthetic users and data, with no published ports. Kept the original plugin separate from my hardened version so that I could compare their behavior.
+For testing, I set up an isolated Docker environment running WordPress 6.8.3, PHP 8.2 and MariaDB 11.4, using synthetic users and data with no published ports. Keeping the original plugin separate from my hardened version made it possible to compare their behavior.
 
-I started with the failed-login logging functionality and followed the data through the database and the administrative interface. Then examined how the plugin handled authorization, database queries and user-controlled output.
+The failed-login logging functionality was my starting point. Tracing the data through the database and the administrative interface led to a closer examination of how the plugin handled authorization, database queries and user-controlled output.
 
 ### What I found and how I addressed it
 
@@ -34,9 +34,9 @@ I started with the failed-login logging functionality and followed the data thro
 | Untrusted forwarded IP headers | Used the direct connection address instead of trusting arbitrary forwarded headers. |
 | Database and redirect hygiene | Used the WordPress table prefix, safe redirects and explicit termination after redirects. |
 
-### What verified
+### What the tests confirmed
 
-I reproduced the vulnerable behavior using the local test environment. I confirmed that a synthetic Subscriber account could gain WordPress Administrator privileges, and that the vulnerable database read path exposed synthetic application data. I also confirmed execution of a harmless stored-XSS marker in a browser test of the plugin's output callback.
+Testing in the local environment confirmed that a synthetic Subscriber account could gain WordPress Administrator privileges and that the vulnerable database read path exposed synthetic application data. A separate browser test of the plugin's output callback also confirmed execution of a harmless stored-XSS marker.
 
 The distinction between application and system privileges matters here. My tests established WordPress Administrator access, not operating-system or MariaDB root access. The database account was limited to the lab database. The browser test exercised the output callback directly rather than a full authenticated UI workflow.
 
@@ -44,7 +44,7 @@ The [hardened plugin source](patched-plugin/) is included in this repository. Af
 
 ### Final state
 
-I left the hardened plugin active and the original inactive, removed the temporary escalation account and synthetic password-bearing records, restored the registration settings, and kept the Docker network isolated. I also restricted the MariaDB root account to local administration.
+After testing, I left the hardened plugin active and the original inactive. Cleanup included removing the temporary escalation account and synthetic password-bearing records and restoring the registration settings. The Docker network remained isolated, and the MariaDB root account was restricted to local administration.
 
 ## References and scope
 
@@ -52,4 +52,4 @@ I left the hardened plugin active and the original inactive, removed the tempora
 - [Original exercise source](https://gist.github.com/joncave/5348689)
 - [How to fix the intentionally vulnerable plugin](https://make.wordpress.org/plugins/2013/11/24/how-to-fix-the-intentionally-vulnerable-plugin/)
 
-This is my local implementation and review of the public WordPress exercise, prepared as application-related technical work. It is not an official Automattic assessment report or a test against a live third-party system. I used AI assistance during research, testing and documentation. This public summary excludes credentials, challenge answers and operational exploit details.
+This is my local implementation and review of the public WordPress exercise, prepared as application-related technical work. It is not an official Automattic assessment report or a test against a live third-party system. AI assistance supported my research, testing and documentation. This public summary excludes credentials, challenge answers and operational exploit details.
