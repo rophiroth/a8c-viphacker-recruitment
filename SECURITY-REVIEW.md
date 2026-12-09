@@ -1,4 +1,4 @@
-# Local WordPress plugin security review
+# WordPress Hiring Preparation: Local Plugin Security Review
 
 ## Context
 
